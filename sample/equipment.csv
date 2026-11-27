@@ -1,0 +1,30 @@
+Asset,Purchased,Cost,Warranty Months,Vendor
+WASH-01,2019-03-11,2890.00,12,Pelletier Commercial Laundry
+WASH-02,2019-03-11,2890.00,12,Pelletier Commercial Laundry
+WASH-03,2020-07-29,3140.00,24,Pelletier Commercial Laundry
+WASH-04,2020-07-29,3140.00,24,Pelletier Commercial Laundry
+WASH-05,2021-02-18,3260.00,24,Harwick Equipment Co
+WASH-06,2021-02-18,3260.00,24,Harwick Equipment Co
+DRY-01,2019-10-06,2310.00,12,Harwick Equipment Co
+DRY-02,2022-06-01,2540.00,24,Harwick Equipment Co
+DRY-03,2021-05-20,2470.00,24,Pelletier Commercial Laundry
+BOIL-01,2018-08-15,4100.00,0,Ostrander Mechanical
+WASH-07,2024-08-10,3480.00,24,Harwick Equipment Co
+WASH-08,2025-01-25,3480.00,12,Harwick Equipment Co
+WASH-09,2025-04-14,3625.00,36,Pelletier Commercial Laundry
+WASH-10,2025-11-30,3625.00,24,Pelletier Commercial Laundry
+WASH-11,2024-01-15,3390.00,36,Pelletier Commercial Laundry
+WASH-12,2026-02-14,3710.00,24,Harwick Equipment Co
+DRY-04,2026-01-20,5890.00,24,Harwick Equipment Co
+DRY-05,2024-03-18,2860.00,24,Harwick Equipment Co
+DRY-06,2026-04-22,2990.00,12,Pelletier Commercial Laundry
+DRY-07,2024-12-12,2910.00,24,Harwick Equipment Co
+DRY-08,2026-06-30,2990.00,12,Pelletier Commercial Laundry
+WH-01,2026-03-05,2240.00,12,Ostrander Mechanical
+HVAC-01,2025-09-03,7450.00,24,Ostrander Mechanical
+BC-01,2026-05-12,1890.00,12,Vendmark Services
+POS-01,2026-02-16,1150.00,12,Vendmark Services
+VAN-01,2023-10-02,31400.00,36,Delgado Motors of Maple Row
+CAM-01,2025-13-02,640.00,12,Vendmark Services
+PRESS-01,2024-09-09,5120.00,3 yr,Harwick Equipment Co
+WASH-05,2021-02-18,3260.00,24,Harwick Equipment Co

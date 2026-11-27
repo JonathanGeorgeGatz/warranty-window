@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>v1 — the first build (a warranty that never expires)</title>
+<style>body{margin:0;background:#f3efe6;color:#26241f;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+.warn{background:#f8e5e2;border:2px solid #a8302a;color:#a8302a;border-radius:8px;padding:10px 14px;font-weight:700}
+h1{font-size:24px;margin:14px 0 2px} .v{font-size:20px;font-weight:700;margin:14px 0;padding:12px;border-radius:8px;background:#fff;border:1px solid #cfc7b4}
+pre{background:#fff;border:1px solid #cfc7b4;border-radius:8px;padding:12px;overflow:auto;font-size:12.5px}
+button{font:inherit;padding:8px 14px;border:1px solid #26241f;border-radius:6px;background:#fff;cursor:pointer}</style></head>
+<body><div class="wrap">
+<div class="warn">WRONG BUILD — kept so you can watch it be wrong. The lies are annotated in the source below. Use Warranty_Window.html for real decisions.</div>
+<h1>v1 — the first build (a warranty that never expires)</h1>
+<p><button id="go">Run it on the Tumblewick sample</button></p>
+<div class="v" id="verdict">&nbsp;</div>
+<pre id="out"></pre>
+<h2>The source, lies annotated</h2>
+<pre id="src"></pre>
+<script id="seq" type="text/plain">Asset,Purchased,Cost,Warranty Months,Vendor
+WASH-01,2019-03-11,2890.00,12,Pelletier Commercial Laundry
+WASH-02,2019-03-11,2890.00,12,Pelletier Commercial Laundry
+WASH-03,2020-07-29,3140.00,24,Pelletier Commercial Laundry
+WASH-04,2020-07-29,3140.00,24,Pelletier Commercial Laundry
+WASH-05,2021-02-18,3260.00,24,Harwick Equipment Co
+WASH-06,2021-02-18,3260.00,24,Harwick Equipment Co
+DRY-01,2019-10-06,2310.00,12,Harwick Equipment Co
+DRY-02,2022-06-01,2540.00,24,Harwick Equipment Co
+DRY-03,2021-05-20,2470.00,24,Pelletier Commercial Laundry
+BOIL-01,2018-08-15,4100.00,0,Ostrander Mechanical
+WASH-07,2024-08-10,3480.00,24,Harwick Equipment Co
+WASH-08,2025-01-25,3480.00,12,Harwick Equipment Co
+WASH-09,2025-04-14,3625.00,36,Pelletier Commercial Laundry
+WASH-10,2025-11-30,3625.00,24,Pelletier Commercial Laundry
+WASH-11,2024-01-15,3390.00,36,Pelletier Commercial Laundry
+WASH-12,2026-02-14,3710.00,24,Harwick Equipment Co
+DRY-04,2026-01-20,5890.00,24,Harwick Equipment Co
+DRY-05,2024-03-18,2860.00,24,Harwick Equipment Co
+DRY-06,2026-04-22,2990.00,12,Pelletier Commercial Laundry
+DRY-07,2024-12-12,2910.00,24,Harwick Equipment Co
+DRY-08,2026-06-30,2990.00,12,Pelletier Commercial Laundry
+WH-01,2026-03-05,2240.00,12,Ostrander Mechanical
+HVAC-01,2025-09-03,7450.00,24,Ostrander Mechanical
+BC-01,2026-05-12,1890.00,12,Vendmark Services
+POS-01,2026-02-16,1150.00,12,Vendmark Services
+VAN-01,2023-10-02,31400.00,36,Delgado Motors of Maple Row
+CAM-01,2025-13-02,640.00,12,Vendmark Services
+PRESS-01,2024-09-09,5120.00,3 yr,Harwick Equipment Co
+WASH-05,2021-02-18,3260.00,24,Harwick Equipment Co
+</script>
+<script id="srp" type="text/plain">Date,Asset,Cost,Description,Paid To
+2024-05-05,WASH-01,285.41,drain pump clog,Ostrander Mechanical
+2024-05-21,DRY-01,264.95,water inlet valve,Carlisle Repair
+2024-06-06,WASH-04,147.91,control board reseat,Jenner & Sons HVAC
+2024-06-09,WASH-05,215.64,gas valve check,Jenner & Sons HVAC
+2024-06-10,DRY-03,232.18,timer knob,Maple Row Appliance Service
+2024-06-14,WASH-03,164.00,drain pump clog,Maple Row Appliance Service
+2024-06-14,WASH-06,254.69,pressure switch,Jenner & Sons HVAC
+2024-06-20,BOIL-01,189.35,bearing noise checkup,Maple Row Appliance Service
+2024-06-28,WASH-02,178.34,drain pump clog,Ostrander Mechanical
+2024-08-09,WASH-01,156.15,motor brushes,Carlisle Repair
+2024-09-12,WASH-04,95.26,thermal fuse,DIY (parts only)
+2024-09-21,WASH-05,225.75,drain pump clog,Ostrander Mechanical
+2024-09-28,DRY-01,72.77,leveling and feet,Maple Row Appliance Service
+2024-10-05,WASH-03,88.00,door seal,DIY (parts only)
+2024-10-18,WASH-02,182.30,pressure switch,Jenner & Sons HVAC
+2024-10-23,DRY-03,190.85,bearing noise checkup,Carlisle Repair
+2024-10-27,WASH-06,171.84,drain pump clog,Carlisle Repair
+2024-11-16,BOIL-01,265.78,leveling and feet,Maple Row Appliance Service
+2024-11-23,WASH-01,194.11,bearing noise checkup,Ostrander Mechanical
+2025-01-23,WASH-04,204.62,lid switch,Maple Row Appliance Service
+2025-01-27,DRY-03,277.22,bearing noise checkup,Carlisle Repair
+2025-01-27,WASH-05,97.00,drain pump clog,Ostrander Mechanical
+2025-02-08,DRY-01,212.52,leveling and feet,Jenner & Sons HVAC
+2025-02-21,WASH-03,210.00,water inlet valve,Carlisle Repair
+2025-03-03,WASH-06,58.22,motor brushes,Maple Row Appliance Service
+2025-03-03,WASH-12,118.00,door hinge,Carlisle Repair
+2025-03-12,WASH-02,57.66,pressure switch,Maple Row Appliance Service
+2025-04-04,WASH-01,263.82,drain pump clog,Maple Row Appliance Service
+2025-04-15,BOIL-01,82.66,door seal,Carlisle Repair
+2025-05-02,WASH-05,266.98,lid switch,Ostrander Mechanical
+2025-05-06,WASH-04,132.20,control board reseat,Maple Row Appliance Service
+2025-06-19,DRY-01,202.06,belt replacement,Ostrander Mechanical
+2025-06-24,DRY-03,101.10,exhaust duct cleanout,Maple Row Appliance Service
+2025-07-17,WASH-02,186.54,drain pump clog,Maple Row Appliance Service
+2025-07-24,WASH-06,268.91,door seal,Maple Row Appliance Service
+2025-08-11,WASH-01,180.73,lid switch,Ostrander Mechanical
+2025-08-14,BOIL-01,67.38,coin mech jam,Ostrander Mechanical
+2025-08-17,WASH-04,241.45,belt replacement,Carlisle Repair
+2025-09-13,WASH-03,131.50,coin mech jam,Maple Row Appliance Service
+2025-09-13,WASH-05,112.63,motor brushes,Maple Row Appliance Service
+2025-10-21,DRY-01,185.42,leveling and feet,Jenner & Sons HVAC
+2025-11-05,DRY-03,67.05,door seal,Carlisle Repair
+2025-11-06,WASH-06,306.27,control board reseat,DIY (parts only)
+2025-11-07,WASH-02,97.29,timer knob,Maple Row Appliance Service
+2025-11-27,WASH-04,122.90,drain pump clog,Carlisle Repair
+2025-12-11,WASH-01,159.42,pulley and belt,Maple Row Appliance Service
+2025-12-14,BOIL-01,290.71,leveling and feet,Carlisle Repair
+2026-01-26,WASH-05,56.91,water inlet valve,Carlisle Repair
+2026-02-08,DRY-01,303.81,pressure switch,DIY (parts only)
+2026-02-09,WASH-06,176.24,belt replacement,DIY (parts only)
+2026-02-11,WASH-10,24.00,coin drop spring,DIY (parts only)
+2026-02-17,DRY-03,184.23,leveling and feet,Ostrander Mechanical
+Sept 3,DRY-01,92.00,thermal fuse,DIY (parts only)
+2026-02-30,WASH-04,145.00,pressure switch,Carlisle Repair
+2026-03-08,WASH-04,103.44,pulley and belt,DIY (parts only)
+2026-03-10,DRY-02,221.00,drive motor replacement,Maple Row Appliance Service
+2026-03-22,WASH-02,290.55,water inlet valve,Carlisle Repair
+2026-04-04,DRY-02,180.00,drive motor again - bearings,Maple Row Appliance Service
+2026-04-09,WASH-01,65.68,drain pump clog,Maple Row Appliance Service
+2026-04-11,ICE-01,155.00,water filter and valve,Maple Row Appliance Service
+2026-05-04,BOIL-01,172.79,pressure switch,DIY (parts only)
+2026-05-06,WASH-03,129.00,belt replacement,Carlisle Repair
+2026-05-06,WASH-03,129.00,belt replacement,Carlisle Repair
+2026-05-19,DRY-02,295.00,motor mount and belt,Carlisle Repair
+2026-05-22,WASH-05,270.37,motor brushes,Ostrander Mechanical
+2026-06-08,DRY-01,177.11,bearing noise checkup,Maple Row Appliance Service
+2026-06-12,,154.00,timer knob,Carlisle Repair
+2026-06-21,WASH-09,412.00,drain valve assembly,Maple Row Appliance Service
+2026-07-05,DRY-03,149.74,leveling and feet,Carlisle Repair
+2026-07-07,WASH-02,TBD,gas valve check,Jenner & Sons HVAC
+2026-07-08,WASH-06,194.10,drain pump clog,Maple Row Appliance Service
+2026-07-13,WASH-01,102.38,lid switch,Maple Row Appliance Service
+2026-07-19,DRY-07,146.00,igniter,Carlisle Repair
+2026-07-24,WASH-02,247.34,timer knob,Maple Row Appliance Service
+2026-07-26,WASH-04,260.54,control board reseat,Carlisle Repair
+2026-08-02,DRY-02,140.00,belt thrown again,Carlisle Repair
+2026-08-03,DRY-06,38.50,lint sensor,DIY (parts only)
+2026-08-09,BOIL-01,238.96,belt replacement,Ostrander Mechanical
+2026-08-15,HVAC-01,258.00,blower capacitor,Jenner & Sons HVAC
+2026-08-19,DRY-03,-50.00,warranty credit (keyed wrong),Harwick Equipment Co
+2026-09-01,WASH-03,76.00,leveling and feet,DIY (parts only)
+2026-09-01,WASH-05,151.33,motor brushes,DIY (parts only)
+2026-09-02,ICE-01,178.00,compressor relay,Maple Row Appliance Service
+2026-09-23,WASH-06,0.00,courtesy visit,Maple Row Appliance Service
+2026-09-30,WH-01,173.25,thermostat,Ostrander Mechanical
+2026-10-06,DRY-01,185.81,bearing noise checkup,Maple Row Appliance Service
+2026-10-08,BC-01,92.75,hopper sensor,Vendmark Services
+2026-10-20,VAN-01,389.00,alternator,Delgado Motors of Maple Row
+2026-11-02,DRY-04,684.00,drum roller and belt,Carlisle Repair
+2026-11-09,WASH-06,279.21,bearing noise checkup,DIY (parts only)
+2026-11-24,WASH-11,67.00,door lock interlock,Carlisle Repair
+</script>
+<script id="eng">/* v1 — the first build. KEPT SO YOU CAN WATCH IT BE WRONG.
+   Produced by the lazy prompt ("here are my two files, find the repairs that were
+   under warranty"). The lies are annotated. Use Warranty_Window.html for real work. */
+window.WarrantyV1 = {
+  audit: function (eqCsv, rpCsv) {
+    // LIE #1: naive split(',') parsing - a quoted "$1,234.56" would shatter a row.
+    const lines = t => t.trim().split(/\r?\n/).map(l => l.split(","));
+    const eq = lines(eqCsv), rp = lines(rpCsv);
+    // LIE #2: parseFloat on Warranty Months - "3 yr" quietly becomes 3, "24.5" becomes 24.5,
+    // and an unreadable date or cost never stops a row: it just turns into NaN and vanishes.
+    const warr = {}, bought = {};
+    for (const r of eq.slice(1)) {
+      const key = (r[0] || "").trim().toUpperCase();
+      warr[key] = parseFloat(r[3]);          // NaN for "3 yr"? No - parseFloat("3 yr") = 3.
+      bought[key] = r[1];                     // LIE #3: the second WASH-05 row silently
+    }                                          // overwrites the first. Duplicates? Never met one.
+    let total = 0, claim = 0, n = 0;
+    const rows = [];
+    for (const r of rp.slice(1)) {
+      const key = (r[1] || "").trim().toUpperCase();
+      const cost = parseFloat(String(r[2] || "").replace(/[$,]/g, ""));
+      if (isNaN(cost)) continue;              // LIE #4: "TBD" rows dissolve without a word.
+      total += cost;                           // LIE #5: "-50.00" subtracts itself from the
+      n++;                                     // repair bill. A negative repair. Sure.
+      // LIE #6 (the big one): "under warranty" = "the machine CAME with a warranty".
+      // No window. No dates. A 2019 washer's 12-month warranty covers a 2026 repair,
+      // because version one believes a warranty never expires.
+      if ((warr[key] || 0) > 0) { claim += cost; rows.push([r[0], key, cost]); }
+      // LIE #7: the pasted-twice belt replacement is counted twice. More money for us.
+    }
+    return {
+      verdict: "$" + claim.toFixed(2) + " of your repair spending was under warranty. Call your vendors.",
+      underWarranty: claim.toFixed(2), totalSpend: total.toFixed(2),
+      rowsCounted: n, claims: rows.length, sample: rows.slice(0, 12)
+    };
+  }
+};
+</script>
+<script>
+const run=()=>{const a=document.getElementById("seq").textContent.trim()+"\n";
+const b=document.getElementById("srp").textContent.trim()+"\n";
+const r=window.__lastResult=WarrantyV1.audit(a,b);
+document.getElementById("verdict").textContent=r.verdict;
+document.getElementById("out").textContent=JSON.stringify(r,null,1).slice(0,20000);};
+document.getElementById("go").addEventListener("click",run);
+document.getElementById("src").textContent=document.getElementById("eng").textContent;
+window.__run=run;
+</script></div></body></html>

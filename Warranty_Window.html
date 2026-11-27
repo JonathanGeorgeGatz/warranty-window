@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Warranty Window</title>
+<meta name="description" content="Free, offline warranty-window auditor from the Build It With AI channel: find the repair bills your equipment warranty should have paid.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f4efe4'/%3E%3Crect x='8' y='14' width='48' height='36' fill='none' stroke='%232b2a26' stroke-width='3'/%3E%3Crect x='14' y='28' width='26' height='8' fill='%23a65b22'/%3E%3Ccircle cx='47' cy='32' r='4' fill='%23b3261e'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f4efe4; --page:#fbf8f0; --page2:#f1ebdc; --ink:#2b2a26; --mute:#6a6456; --dim:#938b78;
+  --rule:#d8cfbc; --rule2:#e6dfcd; --copper:#a65b22; --copper-soft:#f3e4d4; --slate:#46618C; --slate-soft:#e4eaf4;
+  --good:#3d6b35; --good-bg:#e8efe0; --warn:#946a10; --warn-bg:#f6ecd2; --bad:#b3261e; --bad-bg:#f7e3e0;
+  --cond:"Avenir Next Condensed","Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;
+  --serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#171310; --page:#201a14; --page2:#271f18; --ink:#e9e2d4; --mute:#b0a690; --dim:#7c7260;
+  --rule:#463b2d; --rule2:#352c21; --copper:#d98a4a; --copper-soft:#3a281a; --slate:#8fa8d0; --slate-soft:#232b3b;
+  --good:#8fba84; --good-bg:#24301f; --warn:#e0b45a; --warn-bg:#352a12; --bad:#ef8075; --bad-bg:#3b1d1a;}}
+:root[data-theme=dark]{
+  --paper:#171310; --page:#201a14; --page2:#271f18; --ink:#e9e2d4; --mute:#b0a690; --dim:#7c7260;
+  --rule:#463b2d; --rule2:#352c21; --copper:#d98a4a; --copper-soft:#3a281a; --slate:#8fa8d0; --slate-soft:#232b3b;
+  --good:#8fba84; --good-bg:#24301f; --warn:#e0b45a; --warn-bg:#352a12; --bad:#ef8075; --bad-bg:#3b1d1a;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--serif)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+a{color:var(--slate)}
+button,select{font:inherit}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+
+/* brand bar */
+.bar{position:sticky;top:0;z-index:40;background:var(--page);border-bottom:2px solid var(--ink)}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:52px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px}
+.mark{width:30px;height:22px;border:2.5px solid var(--ink);position:relative;flex:none}
+.mark i{position:absolute;left:4px;top:7px;width:13px;height:5px;background:var(--copper)}
+.mark b{position:absolute;right:3px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--bad)}
+.bname{font:700 19px/1 var(--cond);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.pill{font:600 11.5px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);padding:5px 8px}
+.sp{flex:1}
+.bar a{font:600 13px var(--cond);letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
+.tbtn{background:none;border:1px solid var(--rule);color:var(--ink);padding:5px 10px;cursor:pointer;font-family:var(--cond);min-height:30px}
+@media(max-width:620px){.hide-s{display:none}}
+
+/* manual masthead */
+.mast{border-bottom:1px solid var(--rule);background:
+  repeating-linear-gradient(transparent 0 31px, var(--rule2) 31px 32px), var(--paper)}
+.eyebrow{font:700 12.5px var(--cond);letter-spacing:.22em;text-transform:uppercase;color:var(--copper);padding-top:34px}
+h1{font:800 clamp(30px,5.4vw,52px)/1.04 var(--cond);letter-spacing:.015em;text-transform:uppercase;margin:10px 0 6px;max-width:19ch}
+h1 u{text-decoration:none;border-bottom:6px solid var(--copper)}
+.lede{max-width:64ch;color:var(--mute);font-size:17px;margin:0 0 10px}
+.specline{display:flex;gap:18px;flex-wrap:wrap;font:600 12px var(--m);color:var(--dim);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);padding:8px 0;margin:18px 0 0}
+.mast .pad{padding-bottom:26px}
+
+/* sections as manual figures */
+section{margin:30px 0}
+.fig{font:700 13px var(--cond);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:2px}
+.fig small{color:var(--copper);font:inherit}
+.fig .ln{flex:1;border-bottom:1px solid var(--rule);transform:translateY(-4px)}
+.note{color:var(--dim);font-size:13.5px;margin:6px 0 12px}
+
+/* intake card = registration form */
+.reg{background:var(--page);border:1.5px solid var(--ink);box-shadow:0 1px 0 var(--rule), 0 10px 0 -6px var(--page2);padding:18px;margin-top:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.cols{grid-template-columns:1fr}}
+.drop{border:1.5px dashed var(--dim);padding:14px;cursor:pointer;background:var(--paper)}
+.drop.over{border-color:var(--copper);background:var(--copper-soft)}
+.drop h3{margin:0 0 4px;font:700 14.5px var(--cond);letter-spacing:.1em;text-transform:uppercase}
+.drop .cols-exp{font:12px/1.7 var(--m);color:var(--mute);display:block}
+.drop .state{font:600 13px var(--m);color:var(--good);margin-top:6px;min-height:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:10px 16px;cursor:pointer;font:700 14px var(--cond);letter-spacing:.09em;text-transform:uppercase;min-height:42px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:hover{border-color:var(--copper)}
+.dials{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:720px){.dials{grid-template-columns:1fr}}
+.dial{border:1px solid var(--rule);background:var(--paper);padding:10px 12px}
+.dial label{display:block;font:700 12px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.dial select{width:100%;padding:8px;border:1px solid var(--rule);background:var(--page);color:var(--ink);min-height:40px}
+.dial p{margin:6px 0 0;font-size:12px;color:var(--dim)}
+
+/* banners */
+.banner{display:none;margin:22px 0 0;padding:14px 16px;border:2px solid;font:800 20px/1.25 var(--cond);letter-spacing:.05em;text-transform:uppercase}
+.banner small{display:block;font:400 14px/1.5 var(--serif);text-transform:none;letter-spacing:0;margin-top:4px}
+.banner.bad{display:none;background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.banner.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.banner.show{display:block}
+
+/* KPI tiles = spec plate */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink);background:var(--page);margin-top:18px}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:14px 14px 12px;border-right:1px solid var(--rule)}
+.kpi:last-child{border-right:0}
+@media(max-width:860px){.kpi:nth-child(2){border-right:0}.kpi:nth-child(1),.kpi:nth-child(2){border-bottom:1px solid var(--rule)}}
+.kpi b{display:block;font:800 clamp(22px,3.4vw,30px)/1.1 var(--cond);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.kpi b.hot{color:var(--bad)}
+.kpi span{font:700 11px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.kpi small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+
+/* coverage window strips (signature visual) */
+.strips{background:var(--page);border:1px solid var(--rule);padding:8px 14px 6px}
+.strip{display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dotted var(--rule)}
+.strip:last-child{border-bottom:0}
+.strip .nm{font:700 13px var(--m)}
+.strip .nm small{display:block;font:400 11px var(--serif);color:var(--dim)}
+.strip .val{text-align:right;font:700 14px var(--cond);font-variant-numeric:tabular-nums}
+.strip .val.hot{color:var(--bad)}
+.strip .val small{display:block;font:400 11px var(--serif);color:var(--dim)}
+.strip svg{display:block;width:100%;height:26px}
+@media(max-width:640px){.strip{grid-template-columns:96px 1fr 84px;gap:8px}.strip .nm{font-size:11.5px}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);padding:8px 2px 2px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+
+/* tables as ruled service records */
+.tcard{background:var(--page);border:1px solid var(--rule);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th{font:700 11.5px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:left;padding:9px 12px;border-bottom:2px solid var(--ink)}
+td{padding:9px 12px;border-bottom:1px solid var(--rule2);vertical-align:top}
+tr:hover td{background:var(--page2)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+td .why{display:block;color:var(--dim);font-size:12px}
+.mono{font-family:var(--m);font-size:12.5px}
+.chip{display:inline-block;font:700 10.5px var(--cond);letter-spacing:.08em;text-transform:uppercase;border:1px solid;padding:2px 7px;margin:1px 4px 1px 0;white-space:nowrap}
+.chip.rec{color:var(--bad);border-color:var(--bad);background:var(--bad-bg)}
+.chip.uf{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+.chip.rr{color:var(--slate);border-color:var(--slate);background:var(--slate-soft)}
+.chip.ok{color:var(--good);border-color:var(--good);background:var(--good-bg)}
+.none{color:var(--dim);padding:12px;font-size:13.5px}
+
+/* stamp */
+.stamp{float:right;transform:rotate(-7deg);border:3px double var(--bad);color:var(--bad);font:800 15px var(--cond);letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;margin:0 0 6px 10px}
+.stamp.ok{border-color:var(--good);color:var(--good)}
+
+/* self-audit + refusals */
+#selfaudit ul{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+#selfaudit li{border:1px solid var(--rule);background:var(--page);padding:7px 10px;font:600 12.5px var(--m)}
+#selfaudit li.ok::before{content:"✓ ";color:var(--good);font-weight:800}
+#selfaudit li.up::before{content:"✗ ";color:var(--bad);font-weight:800}
+#waiting{border:1.5px dashed var(--rule);background:var(--page);padding:26px;text-align:center;color:var(--dim);margin-top:22px}
+footer{border-top:2px solid var(--ink);margin-top:46px;padding:18px 0 40px;color:var(--dim);font-size:13px}
+footer a{color:var(--slate)}
+@media print{.bar,.reg,#waiting,footer .noprint{display:none}body{background:#fff;color:#000}.tcard,.kpis,.strips{border-color:#000}}
+.fade{opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;transform:none;opacity:1}}
+</style></head>
+<body>
+<div class="bar"><div class="wrap">
+  <div class="mark" aria-hidden="true"><i></i><b></b></div>
+  <div class="bname">The Warranty Window</div>
+  <span class="pill">Runs offline · files stay on your computer</span>
+  <div class="sp"></div>
+  <a href="https://jonathangeorgegatz.github.io/tools/">More free tools</a>
+  <button class="tbtn" id="theme" aria-label="Toggle light and dark">Light / Dark</button>
+</div></div>
+
+<div class="mast"><div class="wrap pad">
+  <div class="eyebrow">Build It With AI · Free Tool · Episode 44</div>
+  <h1>Find the repair bills your <u>warranty</u> should have paid</h1>
+  <p class="lede">Your equipment list says what you bought and how long it was covered. Your repair
+  ledger says what you fixed and what you paid. Put them together and every repair bill has to prove
+  it fell outside the maker's warranty window before it counts as money honestly spent.</p>
+  <div class="specline"><span>MODEL NO. EP-44</span><span>SERVICE RECORD AUDIT</span><span class="hide-s">TWO CSV FILES IN · ONE VERDICT OUT</span><span>NO ACCOUNT · NO UPLOAD</span></div>
+
+  <div class="reg">
+    <div class="cols">
+      <div class="drop" id="dropeq" tabindex="0" role="button" aria-label="Load equipment list CSV">
+        <h3>1 · Equipment list</h3>
+        <span class="cols-exp">Asset, Purchased, Cost, Warranty Months, Vendor</span>
+        <span>Drag the CSV here or click to choose.</span>
+        <input type="file" id="feq" accept=".csv,text/csv" hidden>
+        <div class="state" id="stateeq"></div>
+      </div>
+      <div class="drop" id="droprp" tabindex="0" role="button" aria-label="Load repair ledger CSV">
+        <h3>2 · Repair ledger</h3>
+        <span class="cols-exp">Date, Asset, Cost, Description, Paid To</span>
+        <span>Drag the CSV here or click to choose.</span>
+        <input type="file" id="frp" accept=".csv,text/csv" hidden>
+        <div class="state" id="staterp"></div>
+      </div>
+    </div>
+    <div class="dials">
+      <div class="dial"><label for="flr">Claim floor</label>
+        <select id="flr"><option value="0">$0 — count every covered repair</option><option value="5000" selected>$50 — skip the small stuff</option><option value="10000">$100 — big claims only</option></select>
+        <p>A covered repair under the floor is shown, not counted.</p></div>
+      <div class="dial"><label for="hor">Expiring-soon horizon</label>
+        <select id="hor"><option value="30">30 days</option><option value="60" selected>60 days</option><option value="90">90 days</option></select>
+        <p>Warn me about windows closing within this many days.</p></div>
+      <div class="dial"><label for="grd">Re-repair window</label>
+        <select id="grd"><option value="0">Off</option><option value="30">30 days</option><option value="60">60 days</option><option value="90" selected>90 days</option></select>
+        <p>Flag a repeat breakdown this soon after the last fix.</p></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="loadsample">Try the sample business</button>
+      <button class="btn alt" id="csv">Download findings (CSV)</button>
+      <button class="btn alt" id="print">Print / PDF</button>
+    </div>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <div id="waiting">Nothing audited yet — load your two files, or try Tumblewick Wash &amp; Fold, the sample business.</div>
+
+  <div class="banner bad" id="trustbanner" role="alert">Do not trust this audit
+    <small id="trustwhy">Too much of the file could not be read. The refusal list below is the only output worth having.</small></div>
+  <div class="banner bad" id="banner" role="alert">Stop paying for covered repairs
+    <small id="bannerwhy"></small></div>
+  <div class="banner good" id="okbanner">Out-of-pocket is where it should be
+    <small id="okwhy"></small></div>
+
+  <div id="out" class="fade">
+    <div class="kpis">
+      <div class="kpi"><span>Repair spend</span><b id="s_spend">—</b><small id="s_spendd">every kept repair row</small></div>
+      <div class="kpi"><span>Paid while covered</span><b class="hot" id="s_rec">—</b><small id="s_recd">at or above the claim floor</small></div>
+      <div class="kpi"><span>Share of spend</span><b id="s_recpct">—</b><small>the page warns past 10%</small></div>
+      <div class="kpi"><span>Rows read</span><b id="s_rows">—</b><small id="s_rowsd">kept / refused</small></div>
+    </div>
+
+    <div id="findings">
+      <section>
+        <div class="fig"><small>Fig. 1</small> Coverage windows <span class="ln"></span><span id="clockline" class="mono" style="color:var(--dim)"></span></div>
+        <p class="note">Each machine's warranty drawn as a window: purchase to expiry. Dots are repairs — a red dot landed inside the window and was paid out of pocket anyway.</p>
+        <div class="strips" id="t_strips"></div>
+        <div class="legend"><span><i style="background:var(--copper)"></i>warranty window</span>
+          <span><i style="border-radius:50%;background:var(--bad)"></i>repair paid inside the window</span>
+          <span><i style="width:2px;background:var(--slate)"></i>ledger end</span></div>
+      </section>
+
+      <section>
+        <div class="fig"><small>Fig. 2</small> Repairs paid while covered <span class="ln"></span></div>
+        <div class="tcard" id="t_covered"></div>
+      </section>
+
+      <section>
+        <div class="fig"><small>Fig. 3</small> Windows closing soon <span class="ln"></span></div>
+        <p class="note">Anything wrong with these machines? Say so before the window shuts.</p>
+        <div class="tcard" id="t_exp"></div>
+      </section>
+
+      <section>
+        <div class="fig"><small>Fig. 4</small> Repeat breakdowns <span class="ln"></span></div>
+        <p class="note">A second bill inside the re-repair window — worth asking whether the first fix was guaranteed.</p>
+        <div class="tcard" id="t_rerep"></div>
+      </section>
+
+      <section>
+        <div class="fig"><small>Fig. 5</small> Paper problems <span class="ln"></span></div>
+        <div class="tcard" id="t_orphans"></div>
+        <div class="tcard" id="t_bp" style="margin-top:10px"></div>
+        <div class="tcard" id="t_dups" style="margin-top:10px"></div>
+      </section>
+
+      <section>
+        <div class="fig"><small>Fig. 6</small> The whole fleet <span class="ln"></span></div>
+        <div class="tcard" id="t_assets"></div>
+      </section>
+    </div>
+
+    <section>
+      <div class="fig"><small>Fig. 7</small> Refused rows <span class="ln"></span></div>
+      <p class="note">Rows the auditor could not read, named line by line. Nothing is ever silently dropped.</p>
+      <div class="tcard" id="t_refusals"></div>
+    </section>
+
+    <section id="selfaudit">
+      <div class="fig"><small>Fig. 8</small> Self-audit <span class="ln"></span></div>
+      <ul></ul>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <div>The Warranty Window reads your files in this window and changes nothing. No uploads, no account, no analytics.</div>
+  <div class="noprint">A build from <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a>. It reads lists, not contracts — whether a covered repair is worth a claim call is your judgment, not advice.</div>
+</div></footer>
+
+<script>/* The Warranty Window — engine (the law). Pure function, no DOM, no network.
+   WarrantyWindow.audit(equipmentCsv, repairsCsv, {floorCents, horizonDays, guardDays}) */
+(function (root) {
+  "use strict";
+
+  // ---------- CSV ----------
+  function parseCsv(text) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const rows = []; let row = [], field = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (c !== "\r") field += c;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(r => r.length > 1 || (r.length === 1 && r[0].trim() !== ""));
+  }
+
+  // ---------- dates ----------
+  const MD = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const leap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const mdays = (y, m) => (m === 2 && leap(y)) ? 29 : MD[m - 1];
+  function parseDate(s) {
+    s = s.trim();
+    let y, m, d, mt;
+    if ((mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }
+    else if ((mt = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) { m = +mt[1]; d = +mt[2]; y = +mt[3]; }
+    else return null;
+    if (m < 1 || m > 12 || d < 1 || d > mdays(y, m)) return null;
+    return { y, m, d };
+  }
+  // days since civil epoch (Howard Hinnant's algorithm)
+  function serial(dd) {
+    let { y, m, d } = dd;
+    y -= m <= 2 ? 1 : 0;
+    const era = Math.floor(y / 400);
+    const yoe = y - era * 400;
+    const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  const iso = dd => `${String(dd.y).padStart(4, "0")}-${String(dd.m).padStart(2, "0")}-${String(dd.d).padStart(2, "0")}`;
+  function addMonths(dd, n) {
+    let y = dd.y, m = dd.m + n;
+    y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1;
+    return { y, m, d: Math.min(dd.d, mdays(y, m)) };
+  }
+
+  // ---------- money ----------
+  function parseCents(s) {
+    s = s.trim().replace(/[$,\s]/g, "");
+    if (!/^-?\d+(\.\d{1,2})?$/.test(s)) return null;
+    const neg = s[0] === "-"; if (neg) s = s.slice(1);
+    const [w, f = ""] = s.split(".");
+    const cents = parseInt(w, 10) * 100 + (f.length ? parseInt(f.padEnd(2, "0"), 10) : 0);
+    return neg ? -cents : cents;
+  }
+  const keyOf = s => s.trim().replace(/\s+/g, " ").toUpperCase();
+
+  function headerMap(row) {
+    const map = {};
+    row.forEach((h, i) => { const k = h.trim().toLowerCase(); if (!(k in map)) map[k] = i; });
+    return map;
+  }
+
+  function audit(eqCsv, rpCsv, dials) {
+    dials = dials || {};
+    const floorCents = "floorCents" in dials ? +dials.floorCents : 5000;
+    const horizonDays = "horizonDays" in dials ? +dials.horizonDays : 60;
+    const guardDays = "guardDays" in dials ? +dials.guardDays : 90;
+
+    if (!eqCsv || !eqCsv.trim()) return { error: "empty file: equipment" };
+    if (!rpCsv || !rpCsv.trim()) return { error: "empty file: repairs" };
+    const eqRows = parseCsv(eqCsv), rpRows = parseCsv(rpCsv);
+    const eqH = headerMap(eqRows[0]), rpH = headerMap(rpRows[0]);
+    for (const c of ["Asset", "Purchased", "Cost", "Warranty Months"])
+      if (!(c.toLowerCase() in eqH)) return { error: `missing required column: ${c} (equipment)` };
+    for (const c of ["Date", "Asset", "Cost"])
+      if (!(c.toLowerCase() in rpH)) return { error: `missing required column: ${c} (repairs)` };
+
+    const refusals = [];
+    let totalRows = 0, maxSerial = -Infinity, maxIso = null;
+    const seeDate = s => { const dd = parseDate(s); if (dd) { const sr = serial(dd); if (sr > maxSerial) { maxSerial = sr; maxIso = iso(dd); } } };
+
+    // equipment
+    const assets = new Map(); // key -> asset record
+    for (let i = 1; i < eqRows.length; i++) {
+      totalRows++;
+      const r = eqRows[i], line = i + 1;
+      const get = c => (r[eqH[c]] !== undefined ? r[eqH[c]] : "");
+      seeDate(get("purchased"));
+      const dd = parseDate(get("purchased"));
+      if (!dd) { refusals.push({ file: "equipment", line, reason: "bad date" }); continue; }
+      const name = get("asset");
+      if (!name.trim()) { refusals.push({ file: "equipment", line, reason: "blank asset" }); continue; }
+      const cents = parseCents(get("cost"));
+      if (cents === null || cents < 0) { refusals.push({ file: "equipment", line, reason: "bad cost" }); continue; }
+      const wmRaw = get("warranty months").trim();
+      if (!/^\d+$/.test(wmRaw)) { refusals.push({ file: "equipment", line, reason: "bad warranty" }); continue; }
+      const wm = parseInt(wmRaw, 10);
+      const key = keyOf(name);
+      if (assets.has(key)) { refusals.push({ file: "equipment", line, reason: "duplicate asset" }); continue; }
+      const windowEnd = wm > 0 ? addMonths(dd, wm) : null;
+      assets.set(key, {
+        key, line, purchased: dd, pSerial: serial(dd), costCents: cents, warrantyMonths: wm,
+        vendor: ("vendor" in eqH ? get("vendor") : "").trim(),
+        windowEnd, wSerial: windowEnd ? serial(windowEnd) : null,
+        repairs: 0, repairCents: 0, coveredCents: 0, recoverableCents: 0
+      });
+    }
+
+    // repairs: validate + hold duplicates
+    const kept = [];
+    const dupKeyMap = new Map();
+    const duplicates = [];
+    for (let i = 1; i < rpRows.length; i++) {
+      totalRows++;
+      const r = rpRows[i], line = i + 1;
+      const get = c => (r[rpH[c]] !== undefined ? r[rpH[c]] : "");
+      seeDate(get("date"));
+      const dd = parseDate(get("date"));
+      if (!dd) { refusals.push({ file: "repairs", line, reason: "bad date" }); continue; }
+      const name = get("asset");
+      if (!name.trim()) { refusals.push({ file: "repairs", line, reason: "blank asset" }); continue; }
+      const cents = parseCents(get("cost"));
+      if (cents === null || cents < 0) { refusals.push({ file: "repairs", line, reason: "bad cost" }); continue; }
+      if (cents === 0) { refusals.push({ file: "repairs", line, reason: "zero cost" }); continue; }
+      const desc = ("description" in rpH ? get("description") : "").trim();
+      const paidTo = ("paid to" in rpH ? get("paid to") : "").trim();
+      const key = keyOf(name);
+      const sig = key + "\u0000" + iso(dd) + "\u0000" + cents + "\u0000" + desc;
+      if (dupKeyMap.has(sig)) {
+        const base = dupKeyMap.get(sig);
+        duplicates.push({ key, heldLine: line, matchedLine: base.line, date: iso(dd), cents });
+        dupKeyMap.delete(sig); // each explainer used at most once
+        continue;
+      }
+      const rec = { line, key, dd, sr: serial(dd), cents, desc, paidTo };
+      dupKeyMap.set(sig, rec);
+      kept.push(rec);
+    }
+
+    const ledgerEnd = maxIso;
+    const refused = refusals.length, held = duplicates.length;
+
+    // classify
+    function classify(list) {
+      const covered = [], orphans = [], beforePurchase = [], out = [];
+      for (const e of list) {
+        const a = assets.get(e.key);
+        if (!a) { orphans.push(e); continue; }
+        if (e.sr < a.pSerial) { beforePurchase.push(e); continue; }
+        if (a.wSerial !== null && e.sr <= a.wSerial) { covered.push(e); continue; }
+        out.push(e);
+      }
+      return { covered, orphans, beforePurchase, out };
+    }
+    const C = classify(kept);
+
+    // re-repair flags (kept rows, any status)
+    const byAsset = new Map();
+    for (const e of kept) { if (!byAsset.has(e.key)) byAsset.set(e.key, []); byAsset.get(e.key).push(e); }
+    const reRepairs = [];
+    const flagged = new Set();
+    if (guardDays > 0) {
+      for (const [, list] of byAsset) {
+        for (const e of list) {
+          let prev = null;
+          for (const o of list) {
+            if (o === e) continue;
+            if (o.sr > e.sr) continue;
+            if (o.sr === e.sr && o.line >= e.line) continue;
+            if (!prev || o.sr > prev.sr || (o.sr === prev.sr && o.line > prev.line)) prev = o;
+          }
+          if (prev && e.sr - prev.sr <= guardDays) {
+            reRepairs.push({ line: e.line, key: e.key, date: iso(e.dd), cents: e.cents, prevLine: prev.line, prevDate: iso(prev.dd), gapDays: e.sr - prev.sr });
+            flagged.add(e);
+          }
+        }
+      }
+    }
+
+    // totals
+    const sum = list => list.reduce((s, e) => s + e.cents, 0);
+    const repairSpendCents = sum(kept);
+    const coveredCents = sum(C.covered);
+    const recoverable = C.covered.filter(e => e.cents >= floorCents);
+    const recoverableCents = sum(recoverable);
+    const underFloorCents = coveredCents - recoverableCents;
+    const orphanCents = sum(C.orphans), beforePurchaseCents = sum(C.beforePurchase);
+    const recoverablePct = repairSpendCents > 0 ? Math.floor((recoverableCents * 2000 + repairSpendCents) / (2 * repairSpendCents)) / 10 : 0;
+
+    // per-asset rollups
+    const endSr = ledgerEnd ? serial(parseDate(ledgerEnd)) : null;
+    for (const e of kept) {
+      const a = assets.get(e.key);
+      if (!a) continue;
+      a.repairs++; a.repairCents += e.cents;
+    }
+    for (const e of C.covered) {
+      const a = assets.get(e.key);
+      a.coveredCents += e.cents;
+      if (e.cents >= floorCents) a.recoverableCents += e.cents;
+    }
+    const expiring = [];
+    for (const a of assets.values()) {
+      a.daysLeft = (a.wSerial !== null && endSr !== null && a.wSerial >= endSr) ? a.wSerial - endSr : null;
+      if (a.daysLeft !== null && a.daysLeft <= horizonDays)
+        expiring.push({ key: a.key, windowEnd: iso(a.windowEnd), daysLeft: a.daysLeft });
+    }
+
+    // self-audit
+    const checks = [];
+    const dataRows = totalRows;
+    checks.push({ name: "refusal rate <= 10%", pass: refused * 10 <= dataRows });
+    const conserve = coveredCents + orphanCents + beforePurchaseCents + sum(C.out) === repairSpendCents
+      && recoverableCents + underFloorCents === coveredCents;
+    checks.push({ name: "money conservation", pass: conserve });
+    // coverage recount in reverse order with windows recomputed
+    let recountOk = true;
+    {
+      const rev = kept.slice().reverse();
+      const C2 = classify(rev);
+      const tally = L => L.reduce((s, e) => s + e.cents, 0) + "/" + L.length;
+      recountOk = tally(C2.covered) === tally(C.covered) && tally(C2.orphans) === tally(C.orphans)
+        && tally(C2.beforePurchase) === tally(C.beforePurchase) && tally(C2.out) === tally(C.out);
+      const w2 = new Set(C2.covered.map(e => e.line)), w1 = new Set(C.covered.map(e => e.line));
+      recountOk = recountOk && w2.size === w1.size && [...w1].every(l => w2.has(l));
+    }
+    checks.push({ name: "coverage recount", pass: recountOk });
+    let dupOk = true;
+    {
+      const used = new Set();
+      for (const d of duplicates) {
+        const ex = kept.find(e => e.line === d.matchedLine);
+        if (!ex || ex.line === d.heldLine || used.has(d.matchedLine)) { dupOk = false; break; }
+        used.add(d.matchedLine);
+      }
+    }
+    checks.push({ name: "duplicate explainers", pass: dupOk });
+    const pass = checks.every(c => c.pass);
+
+    // output
+    const assetOut = [...assets.values()].map(a => ({
+      key: a.key, line: a.line, purchased: iso(a.purchased), costCents: a.costCents,
+      warrantyMonths: a.warrantyMonths, vendor: a.vendor,
+      windowEnd: a.windowEnd ? iso(a.windowEnd) : null, daysLeft: a.daysLeft,
+      repairs: a.repairs, repairCents: a.repairCents, coveredCents: a.coveredCents,
+      recoverableCents: a.recoverableCents
+    })).sort((x, y) => y.recoverableCents - x.recoverableCents || y.coveredCents - x.coveredCents
+      || y.repairCents - x.repairCents || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+
+    const coveredOut = C.covered.map(e => {
+      const a = assets.get(e.key);
+      return { line: e.line, key: e.key, date: iso(e.dd), cents: e.cents, desc: e.desc,
+        paidTo: e.paidTo, windowEnd: iso(a.windowEnd), underFloor: e.cents < floorCents,
+        reRepair: flagged.has(e) };
+    }).sort((x, y) => y.cents - x.cents || x.line - y.line);
+    const orphanOut = C.orphans.map(e => ({ line: e.line, key: e.key, date: iso(e.dd), cents: e.cents, desc: e.desc }))
+      .sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0) || x.line - y.line);
+    const bpOut = C.beforePurchase.map(e => ({ line: e.line, key: e.key, date: iso(e.dd), cents: e.cents, purchased: iso(assets.get(e.key).purchased) }))
+      .sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0) || x.line - y.line);
+    reRepairs.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0) || x.line - y.line);
+    expiring.sort((x, y) => x.daysLeft - y.daysLeft || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+    duplicates.sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0) || x.heldLine - y.heldLine);
+    refusals.sort((x, y) => (x.file === y.file ? x.line - y.line : x.file === "equipment" ? -1 : 1));
+
+    const base = {
+      rows: { total: totalRows, kept: kept.length + assets.size, refused, held },
+      refusals,
+      assets: assetOut, covered: coveredOut, orphans: orphanOut, beforePurchase: bpOut,
+      reRepairs, expiring, duplicates,
+      totals: {
+        repairSpendCents, coveredCents, recoverableCents, underFloorCents, orphanCents,
+        beforePurchaseCents, coveredCount: C.covered.length, recoverableCount: recoverable.length,
+        recoverablePct
+      },
+      banner: recoverableCents * 10 > repairSpendCents,
+      selfAudit: { pass, checks },
+      ledgerEnd
+    };
+    if (!pass) {
+      return {
+        rows: base.rows, refusals: base.refusals,
+        assets: [], covered: [], orphans: [], beforePurchase: [], reRepairs: [], expiring: [],
+        duplicates: [], totals: null, banner: false,
+        selfAudit: base.selfAudit, ledgerEnd: base.ledgerEnd, withheld: true
+      };
+    }
+    return base;
+  }
+
+  const api = { audit };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.WarrantyWindow = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script id="sampleeq" type="text/plain">Asset,Purchased,Cost,Warranty Months,Vendor
+WASH-01,2019-03-11,2890.00,12,Pelletier Commercial Laundry
+WASH-02,2019-03-11,2890.00,12,Pelletier Commercial Laundry
+WASH-03,2020-07-29,3140.00,24,Pelletier Commercial Laundry
+WASH-04,2020-07-29,3140.00,24,Pelletier Commercial Laundry
+WASH-05,2021-02-18,3260.00,24,Harwick Equipment Co
+WASH-06,2021-02-18,3260.00,24,Harwick Equipment Co
+DRY-01,2019-10-06,2310.00,12,Harwick Equipment Co
+DRY-02,2022-06-01,2540.00,24,Harwick Equipment Co
+DRY-03,2021-05-20,2470.00,24,Pelletier Commercial Laundry
+BOIL-01,2018-08-15,4100.00,0,Ostrander Mechanical
+WASH-07,2024-08-10,3480.00,24,Harwick Equipment Co
+WASH-08,2025-01-25,3480.00,12,Harwick Equipment Co
+WASH-09,2025-04-14,3625.00,36,Pelletier Commercial Laundry
+WASH-10,2025-11-30,3625.00,24,Pelletier Commercial Laundry
+WASH-11,2024-01-15,3390.00,36,Pelletier Commercial Laundry
+WASH-12,2026-02-14,3710.00,24,Harwick Equipment Co
+DRY-04,2026-01-20,5890.00,24,Harwick Equipment Co
+DRY-05,2024-03-18,2860.00,24,Harwick Equipment Co
+DRY-06,2026-04-22,2990.00,12,Pelletier Commercial Laundry
+DRY-07,2024-12-12,2910.00,24,Harwick Equipment Co
+DRY-08,2026-06-30,2990.00,12,Pelletier Commercial Laundry
+WH-01,2026-03-05,2240.00,12,Ostrander Mechanical
+HVAC-01,2025-09-03,7450.00,24,Ostrander Mechanical
+BC-01,2026-05-12,1890.00,12,Vendmark Services
+POS-01,2026-02-16,1150.00,12,Vendmark Services
+VAN-01,2023-10-02,31400.00,36,Delgado Motors of Maple Row
+CAM-01,2025-13-02,640.00,12,Vendmark Services
+PRESS-01,2024-09-09,5120.00,3 yr,Harwick Equipment Co
+WASH-05,2021-02-18,3260.00,24,Harwick Equipment Co
+</script>
+<script id="samplerp" type="text/plain">Date,Asset,Cost,Description,Paid To
+2024-05-05,WASH-01,285.41,drain pump clog,Ostrander Mechanical
+2024-05-21,DRY-01,264.95,water inlet valve,Carlisle Repair
+2024-06-06,WASH-04,147.91,control board reseat,Jenner & Sons HVAC
+2024-06-09,WASH-05,215.64,gas valve check,Jenner & Sons HVAC
+2024-06-10,DRY-03,232.18,timer knob,Maple Row Appliance Service
+2024-06-14,WASH-03,164.00,drain pump clog,Maple Row Appliance Service
+2024-06-14,WASH-06,254.69,pressure switch,Jenner & Sons HVAC
+2024-06-20,BOIL-01,189.35,bearing noise checkup,Maple Row Appliance Service
+2024-06-28,WASH-02,178.34,drain pump clog,Ostrander Mechanical
+2024-08-09,WASH-01,156.15,motor brushes,Carlisle Repair
+2024-09-12,WASH-04,95.26,thermal fuse,DIY (parts only)
+2024-09-21,WASH-05,225.75,drain pump clog,Ostrander Mechanical
+2024-09-28,DRY-01,72.77,leveling and feet,Maple Row Appliance Service
+2024-10-05,WASH-03,88.00,door seal,DIY (parts only)
+2024-10-18,WASH-02,182.30,pressure switch,Jenner & Sons HVAC
+2024-10-23,DRY-03,190.85,bearing noise checkup,Carlisle Repair
+2024-10-27,WASH-06,171.84,drain pump clog,Carlisle Repair
+2024-11-16,BOIL-01,265.78,leveling and feet,Maple Row Appliance Service
+2024-11-23,WASH-01,194.11,bearing noise checkup,Ostrander Mechanical
+2025-01-23,WASH-04,204.62,lid switch,Maple Row Appliance Service
+2025-01-27,DRY-03,277.22,bearing noise checkup,Carlisle Repair
+2025-01-27,WASH-05,97.00,drain pump clog,Ostrander Mechanical
+2025-02-08,DRY-01,212.52,leveling and feet,Jenner & Sons HVAC
+2025-02-21,WASH-03,210.00,water inlet valve,Carlisle Repair
+2025-03-03,WASH-06,58.22,motor brushes,Maple Row Appliance Service
+2025-03-03,WASH-12,118.00,door hinge,Carlisle Repair
+2025-03-12,WASH-02,57.66,pressure switch,Maple Row Appliance Service
+2025-04-04,WASH-01,263.82,drain pump clog,Maple Row Appliance Service
+2025-04-15,BOIL-01,82.66,door seal,Carlisle Repair
+2025-05-02,WASH-05,266.98,lid switch,Ostrander Mechanical
+2025-05-06,WASH-04,132.20,control board reseat,Maple Row Appliance Service
+2025-06-19,DRY-01,202.06,belt replacement,Ostrander Mechanical
+2025-06-24,DRY-03,101.10,exhaust duct cleanout,Maple Row Appliance Service
+2025-07-17,WASH-02,186.54,drain pump clog,Maple Row Appliance Service
+2025-07-24,WASH-06,268.91,door seal,Maple Row Appliance Service
+2025-08-11,WASH-01,180.73,lid switch,Ostrander Mechanical
+2025-08-14,BOIL-01,67.38,coin mech jam,Ostrander Mechanical
+2025-08-17,WASH-04,241.45,belt replacement,Carlisle Repair
+2025-09-13,WASH-03,131.50,coin mech jam,Maple Row Appliance Service
+2025-09-13,WASH-05,112.63,motor brushes,Maple Row Appliance Service
+2025-10-21,DRY-01,185.42,leveling and feet,Jenner & Sons HVAC
+2025-11-05,DRY-03,67.05,door seal,Carlisle Repair
+2025-11-06,WASH-06,306.27,control board reseat,DIY (parts only)
+2025-11-07,WASH-02,97.29,timer knob,Maple Row Appliance Service
+2025-11-27,WASH-04,122.90,drain pump clog,Carlisle Repair
+2025-12-11,WASH-01,159.42,pulley and belt,Maple Row Appliance Service
+2025-12-14,BOIL-01,290.71,leveling and feet,Carlisle Repair
+2026-01-26,WASH-05,56.91,water inlet valve,Carlisle Repair
+2026-02-08,DRY-01,303.81,pressure switch,DIY (parts only)
+2026-02-09,WASH-06,176.24,belt replacement,DIY (parts only)
+2026-02-11,WASH-10,24.00,coin drop spring,DIY (parts only)
+2026-02-17,DRY-03,184.23,leveling and feet,Ostrander Mechanical
+Sept 3,DRY-01,92.00,thermal fuse,DIY (parts only)
+2026-02-30,WASH-04,145.00,pressure switch,Carlisle Repair
+2026-03-08,WASH-04,103.44,pulley and belt,DIY (parts only)
+2026-03-10,DRY-02,221.00,drive motor replacement,Maple Row Appliance Service
+2026-03-22,WASH-02,290.55,water inlet valve,Carlisle Repair
+2026-04-04,DRY-02,180.00,drive motor again - bearings,Maple Row Appliance Service
+2026-04-09,WASH-01,65.68,drain pump clog,Maple Row Appliance Service
+2026-04-11,ICE-01,155.00,water filter and valve,Maple Row Appliance Service
+2026-05-04,BOIL-01,172.79,pressure switch,DIY (parts only)
+2026-05-06,WASH-03,129.00,belt replacement,Carlisle Repair
+2026-05-06,WASH-03,129.00,belt replacement,Carlisle Repair
+2026-05-19,DRY-02,295.00,motor mount and belt,Carlisle Repair
+2026-05-22,WASH-05,270.37,motor brushes,Ostrander Mechanical
+2026-06-08,DRY-01,177.11,bearing noise checkup,Maple Row Appliance Service
+2026-06-12,,154.00,timer knob,Carlisle Repair
+2026-06-21,WASH-09,412.00,drain valve assembly,Maple Row Appliance Service
+2026-07-05,DRY-03,149.74,leveling and feet,Carlisle Repair
+2026-07-07,WASH-02,TBD,gas valve check,Jenner & Sons HVAC
+2026-07-08,WASH-06,194.10,drain pump clog,Maple Row Appliance Service
+2026-07-13,WASH-01,102.38,lid switch,Maple Row Appliance Service
+2026-07-19,DRY-07,146.00,igniter,Carlisle Repair
+2026-07-24,WASH-02,247.34,timer knob,Maple Row Appliance Service
+2026-07-26,WASH-04,260.54,control board reseat,Carlisle Repair
+2026-08-02,DRY-02,140.00,belt thrown again,Carlisle Repair
+2026-08-03,DRY-06,38.50,lint sensor,DIY (parts only)
+2026-08-09,BOIL-01,238.96,belt replacement,Ostrander Mechanical
+2026-08-15,HVAC-01,258.00,blower capacitor,Jenner & Sons HVAC
+2026-08-19,DRY-03,-50.00,warranty credit (keyed wrong),Harwick Equipment Co
+2026-09-01,WASH-03,76.00,leveling and feet,DIY (parts only)
+2026-09-01,WASH-05,151.33,motor brushes,DIY (parts only)
+2026-09-02,ICE-01,178.00,compressor relay,Maple Row Appliance Service
+2026-09-23,WASH-06,0.00,courtesy visit,Maple Row Appliance Service
+2026-09-30,WH-01,173.25,thermostat,Ostrander Mechanical
+2026-10-06,DRY-01,185.81,bearing noise checkup,Maple Row Appliance Service
+2026-10-08,BC-01,92.75,hopper sensor,Vendmark Services
+2026-10-20,VAN-01,389.00,alternator,Delgado Motors of Maple Row
+2026-11-02,DRY-04,684.00,drum roller and belt,Carlisle Repair
+2026-11-09,WASH-06,279.21,bearing noise checkup,DIY (parts only)
+2026-11-24,WASH-11,67.00,door lock interlock,Carlisle Repair
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let eqText=null,rpText=null;
+const money=c=>"$"+(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function dials(){return{floorCents:+$("flr").value,horizonDays:+$("hor").value,guardDays:+$("grd").value}}
+function table(el,heads,rows,noneMsg){
+  if(!rows.length){el.innerHTML='<div class="none">'+noneMsg+'</div>';return}
+  el.innerHTML="<table><thead><tr>"+heads.map(h=>"<th"+(h[1]?' class="r"':"")+">"+h[0]+"</th>").join("")+
+    "</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map((c,i)=>"<td"+(heads[i][1]?' class="r"':"")+">"+c+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+}
+const serial=s=>{const[y,m,d]=s.split("-").map(Number);const yy=m<=2?y-1:y;const era=Math.floor(yy/400),yoe=yy-era*400;
+  const doy=Math.floor((153*(m+(m>2?-3:9))+2)/5)+d-1;return era*146097+yoe*365+Math.floor(yoe/4)-Math.floor(yoe/100)+doy-719468};
+function stripSvg(a,coveredByAsset,endIso){
+  const lo=Math.min(serial(a.purchased),...coveredByAsset.map(c=>serial(c.date)))-40;
+  const hi=Math.max(serial(endIso),a.windowEnd?serial(a.windowEnd):0,...coveredByAsset.map(c=>serial(c.date)))+40;
+  const X=d=>(4+(serial(d)-lo)/(hi-lo)*92).toFixed(2);
+  let s='<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">';
+  s+='<line x1="2" y1="13" x2="98" y2="13" stroke="var(--rule)" stroke-width="1"/>';
+  if(a.windowEnd){const x1=X(a.purchased),x2=X(a.windowEnd);
+    s+='<rect x="'+x1+'" y="8" width="'+(x2-x1).toFixed(2)+'" height="10" fill="var(--copper)" opacity="0.85"/>';}
+  s+='<line x1="'+X(endIso)+'" y1="2" x2="'+X(endIso)+'" y2="24" stroke="var(--slate)" stroke-width="1.6"/>';
+  for(const c of coveredByAsset)
+    s+='<circle cx="'+X(c.date)+'" cy="13" r="3.2" fill="var(--bad)"/>';
+  return s+"</svg>";
+}
+function render(){
+  if(eqText===null||rpText===null)return;
+  const r=window.__lastResult=WarrantyWindow.audit(eqText,rpText,dials());
+  $("waiting").style.display="none";$("out").classList.add("in");
+  if(r.error){$("findings").style.display="none";$("trustbanner").classList.add("show");
+    $("trustwhy").textContent=r.error;$("banner").classList.remove("show");$("okbanner").classList.remove("show");
+    ["s_spend","s_rec","s_recpct","s_rows"].forEach(i=>$(i).textContent="—");
+    $("t_refusals").innerHTML='<div class="none">'+esc(r.error)+"</div>";
+    $("selfaudit").querySelector("ul").innerHTML="";return}
+  // banners
+  $("trustbanner").classList.toggle("show",!!r.withheld);
+  $("banner").classList.toggle("show",!r.withheld&&r.banner);
+  $("okbanner").classList.toggle("show",!r.withheld&&!r.banner);
+  $("findings").style.display=r.withheld?"none":"";
+  const t=r.totals;
+  if(t){
+    $("bannerwhy").textContent=money(t.recoverableCents)+" of repair money — "+t.recoverablePct+
+      "% of everything you spent on repairs — went out of pocket while the maker's warranty was still live.";
+    $("okwhy").textContent="Repairs paid while covered come to "+money(t.recoverableCents)+" — "+
+      t.recoverablePct+"% of repair spend, under the 10% line. Keep the ledger going.";
+    $("s_spend").textContent=money(t.repairSpendCents);
+    $("s_rec").textContent=money(t.recoverableCents);
+    $("s_recd").textContent=t.recoverableCount+" repairs at or above the claim floor";
+    $("s_recpct").textContent=t.recoverablePct+"%";
+    $("s_rows").textContent=r.rows.kept+" / "+r.rows.refused;
+    $("s_rowsd").textContent="kept / refused ("+r.rows.held+" held as duplicates)";
+  } else {["s_spend","s_rec","s_recpct"].forEach(i=>$(i).textContent="—");
+    $("s_rows").textContent=r.rows.kept+" / "+r.rows.refused;}
+  if(!r.withheld){
+    $("clockline").textContent="ledger end "+r.ledgerEnd;
+    // Fig 1 strips: assets with a window and repairs, or recoverable money; top 8
+    const dotByKey={};for(const c of r.covered){(dotByKey[c.key]=dotByKey[c.key]||[]).push({date:c.date})}
+    const show=r.assets.filter(a=>a.windowEnd&&(a.repairs>0||a.daysLeft!==null)).slice(0,8);
+    $("t_strips").innerHTML=show.length?show.map(a=>{
+      const dots=dotByKey[a.key]||[];
+      const val=a.recoverableCents>0?'<span class="val hot">'+money(a.recoverableCents)+'<small>paid while covered</small></span>'
+        :(a.daysLeft!==null?'<span class="val">'+a.daysLeft+' days<small>left on the window</small></span>'
+        :'<span class="val">'+money(a.repairCents)+'<small>repairs, not covered</small></span>');
+      return '<div class="strip"><div class="nm">'+esc(a.key)+'<small>'+esc(a.purchased)+' · '+a.warrantyMonths+' mo'+(a.vendor?' · '+esc(a.vendor):'')+'</small></div>'+
+        stripSvg(a,dots,r.ledgerEnd)+val+'</div>';
+    }).join(""):'<div class="none">No machine has both a warranty window and activity to draw.</div>';
+    // Fig 2 covered
+    table($("t_covered"),[["Asset"],["Date"],["Repair"],["Window ends"],["Flags"],["Cost",1]],
+      r.covered.map(c=>["<span class=mono>"+esc(c.key)+"</span>",c.date,
+        esc(c.desc||"—")+(c.paidTo?'<span class="why">paid to '+esc(c.paidTo)+"</span>":""),c.windowEnd,
+        (c.underFloor?'<span class="chip uf">under floor</span>':'<span class="chip rec">recoverable</span>')+
+        (c.reRepair?'<span class="chip rr">re-repair</span>':""),money(c.cents)]),
+      "No repair was paid inside a live warranty window. That is the good kind of nothing.");
+    table($("t_exp"),[["Asset"],["Window ends"],["Days left",1]],
+      r.expiring.map(e=>["<span class=mono>"+esc(e.key)+"</span>",e.windowEnd,String(e.daysLeft)]),
+      "No window closes inside the horizon.");
+    table($("t_rerep"),[["Asset"],["Date"],["Gap"],["Previous fix"],["Cost",1]],
+      r.reRepairs.map(x=>["<span class=mono>"+esc(x.key)+"</span>",x.date,x.gapDays+" days",
+        x.prevDate+' <span class="why">line '+x.prevLine+"</span>",money(x.cents)]),
+      "No repeat breakdowns inside the window.");
+    table($("t_orphans"),[["Asset (not on the equipment list)"],["Date"],["Repair"],["Cost",1]],
+      r.orphans.map(o=>["<span class=mono>"+esc(o.key)+"</span>",o.date,esc(o.desc||"—"),money(o.cents)]),
+      "Every repair matched a listed machine.");
+    table($("t_bp"),[["Asset"],["Repair date"],["Purchased"],["Cost",1]],
+      r.beforePurchase.map(b=>["<span class=mono>"+esc(b.key)+"</span>",b.date+' <span class="why">repaired before it was bought — check the year</span>',b.purchased,money(b.cents)]),
+      "No repair predates its machine.");
+    table($("t_dups"),[["Asset"],["Date"],["Held line"],["Matches line"],["Cost",1]],
+      r.duplicates.map(d=>["<span class=mono>"+esc(d.key)+"</span>",d.date,String(d.heldLine),String(d.matchedLine),money(d.cents)]),
+      "No duplicate rows held.");
+    table($("t_assets"),[["Asset"],["Purchased"],["Warranty"],["Window ends"],["Repairs",1],["Repair $",1],["Covered $",1]],
+      r.assets.map(a=>["<span class=mono>"+esc(a.key)+"</span>"+(a.vendor?'<span class="why">'+esc(a.vendor)+"</span>":""),
+        a.purchased,a.warrantyMonths?a.warrantyMonths+" mo":"none",a.windowEnd||"—",String(a.repairs),money(a.repairCents),
+        a.coveredCents?money(a.coveredCents):"—"]),
+      "No equipment rows kept.");
+  }
+  table($("t_refusals"),[["File"],["Line",1],["Reason"]],
+    r.refusals.map(f=>[f.file,String(f.line),"<span class=mono>"+esc(f.reason)+"</span>"]),
+    "Nothing refused — every row read clean.");
+  $("selfaudit").querySelector("ul").innerHTML=r.selfAudit.checks.map(c=>'<li class="'+(c.pass?"ok":"up")+'">'+esc(c.name)+"</li>").join("");
+}
+function hook(drop,input,state,set){
+  const read=f=>{const rd=new FileReader();rd.onload=()=>{set(String(rd.result));$(state).textContent="✓ "+f.name+" · "+String(rd.result).trim().split(/\r?\n/).length+" rows";render()};rd.readAsText(f)};
+  $(drop).addEventListener("click",()=>$(input).click());
+  $(drop).addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$(input).click()}});
+  $(input).addEventListener("change",e=>{const f=e.target.files[0];if(f)read(f)});
+  ["dragenter","dragover"].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.remove("over")}));
+  $(drop).addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)read(f)});
+}
+hook("dropeq","feq","stateeq",t=>{eqText=t});
+hook("droprp","frp","staterp",t=>{rpText=t});
+$("loadsample").addEventListener("click",()=>{
+  eqText=$("sampleeq").textContent.trim()+"\n";rpText=$("samplerp").textContent.trim()+"\n";
+  $("stateeq").textContent="✓ Tumblewick equipment list (sample)";
+  $("staterp").textContent="✓ Tumblewick repair ledger (sample)";render()});
+["flr","hor","grd"].forEach(id=>$(id).addEventListener("change",render));
+$("csv").addEventListener("click",()=>{
+  const r=window.__lastResult;if(!r||!r.covered)return;
+  const lines=[["finding","asset","date","cost","detail"]];
+  r.covered.forEach(c=>lines.push(["paid while covered"+(c.underFloor?" (under floor)":""),c.key,c.date,(c.cents/100).toFixed(2),"window ends "+c.windowEnd]));
+  r.expiring.forEach(e=>lines.push(["window closing",e.key,e.windowEnd,"","days left "+e.daysLeft]));
+  r.reRepairs.forEach(x=>lines.push(["repeat breakdown",x.key,x.date,(x.cents/100).toFixed(2),"gap "+x.gapDays+" days"]));
+  r.orphans.forEach(o=>lines.push(["not on equipment list",o.key,o.date,(o.cents/100).toFixed(2),o.desc]));
+  r.beforePurchase.forEach(b=>lines.push(["repair before purchase",b.key,b.date,(b.cents/100).toFixed(2),"purchased "+b.purchased]));
+  r.duplicates.forEach(d=>lines.push(["duplicate held",d.key,d.date,(d.cents/100).toFixed(2),"line "+d.heldLine+" matches "+d.matchedLine]));
+  r.refusals.forEach(f=>lines.push(["refused row",f.file+" line "+f.line,"","",f.reason]));
+  const csv=lines.map(row=>row.map(c=>/[",\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':String(c)).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="warranty_window_findings.csv";a.click();URL.revokeObjectURL(a.href)});
+$("print").addEventListener("click",()=>window.print());
+$("theme").addEventListener("click",()=>{const d=document.documentElement;
+  const dark=matchMedia("(prefers-color-scheme:dark)").matches;
+  const cur=d.dataset.theme||(dark?"dark":"light");
+  d.dataset.theme=cur==="dark"?"light":"dark"});
+window.__render=render;window.__setCsv=(a,b)=>{eqText=a;rpText=b;render()};
+</script>
+</body></html>
